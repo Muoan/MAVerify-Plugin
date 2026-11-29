@@ -1,0 +1,30 @@
+{
+  "enabled": true,
+  "api": {
+    "url": "http://127.0.0.1:9645/pass_uni",
+    "key": "",
+    "timeoutMs": 130000,
+    "accountParam": true,
+    "maxConcurrent": 2
+  },
+  "behavior": {
+    "isHigh": true,
+    "replyOnFailure": false
+  },
+  "adapters": {
+    "genshinMiao": {
+      "enabled": true
+    },
+    "xiaoyao": {
+      "enabled": true,
+      "login": true,
+      "bbs": true,
+      "sign": true,
+      "fallbackManual": true
+    }
+  },
+  "stats": {
+    "enabled": true,
+    "keep": 200
+  }
+}

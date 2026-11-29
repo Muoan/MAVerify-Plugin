@@ -1,0 +1,22 @@
+{
+  "name": "maverify-plugin",
+  "version": "1.0.3",
+  "description": "Yunzai 米游社验证码接管插件：遇到验证码时调用墨安过码（MA-MYS）",
+  "type": "module",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "test": "node test/run.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "yunzai",
+    "miyoushe",
+    "captcha",
+    "ma-mys",
+    "maverify"
+  ],
+  "license": "MIT"
+}
