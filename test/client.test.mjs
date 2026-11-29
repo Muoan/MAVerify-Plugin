@@ -88,6 +88,90 @@ test('health 将 pass_uni 替换为 health', async () => {
   assert.equal(new URL(called).search, '')
 })
 
+function v2Config (overrides = {}) {
+  return config({
+    url: 'https://verify.yzai.top/',
+    challengeMode: 'single',
+    ...overrides
+  })
+}
+
+test('v2 使用 POST /MA/v2、X-API-Key 和 JSON body', async () => {
+  let called
+  const client = new MAVerifyClient(v2Config(), {
+    fetch: async (url, options) => {
+      called = { url: String(url), options }
+      return response({ code: 0, data: { result: 'success', challenge: 'ch1', validate: 'v1', type: 'slide', mode: 'single', attempts: 1 } })
+    }
+  })
+  const solved = await client.solve({ gt: 'gt1', challenge: 'ch1', uid: '128814012', mode: 'single' })
+  assert.equal(solved.mode, 'single')
+  assert.equal(solved.attempts, 1)
+  assert.equal(called.options.method, 'POST')
+  assert.equal(new URL(called.url).pathname, '/MA/v2')
+  assert.equal(called.options.headers['x-api-key'], 'k1')
+  assert.deepEqual(JSON.parse(called.options.body), {
+    mode: 'single',
+    gt: 'gt1',
+    challenge: 'ch1',
+    account: { uid: '128814012' }
+  })
+})
+
+test('v2 refresh 携带 account 上下文，single 不携带 Cookie', async () => {
+  let called
+  const client = new MAVerifyClient(v2Config({ challengeMode: 'refresh' }), {
+    fetch: async (url, options) => {
+      called = { url: String(url), options }
+      return response({ code: 0, data: { result: 'success', challenge: 'new-ch', validate: 'v1', mode: 'refresh', attempts: 2, refreshed: true } })
+    }
+  })
+  const account = {
+    uid: '128814012',
+    game: 'gs',
+    region: 'cn',
+    kind: 'verification',
+    cookie: `ltuid_v2=1; ltoken_v2=${'x'.repeat(40)}`,
+    deviceId: 'device-1',
+    deviceFp: 'fp-1',
+    headers: { 'user-agent': 'UA' }
+  }
+  const solved = await client.solve({ gt: 'gt1', challenge: 'ch1', mode: 'refresh', account })
+  assert.equal(solved.mode, 'refresh')
+  assert.equal(solved.attempts, 2)
+  assert.equal(solved.refreshed, true)
+  const body = JSON.parse(called.options.body)
+  assert.equal(body.mode, 'refresh')
+  assert.equal(body.account.cookie, account.cookie)
+  assert.equal(body.account.game, 'gs')
+
+  let singleBody
+  const singleClient = new MAVerifyClient(v2Config({ challengeMode: 'single' }), {
+    fetch: async (url, options) => {
+      singleBody = JSON.parse(options.body)
+      return response({ code: 0, data: { validate: 'v', challenge: 'c' } })
+    }
+  })
+  await singleClient.solve({ gt: 'g', challenge: 'c', mode: 'single', account })
+  assert.equal(singleBody.account.cookie, undefined)
+  assert.equal(singleBody.account.uid, '128814012')
+})
+
+test('v2 refresh 缺少 account.cookie 时拒绝，不发送请求', async () => {
+  let called = false
+  const client = new MAVerifyClient(v2Config({ challengeMode: 'refresh' }), {
+    fetch: async () => {
+      called = true
+      return response({ code: 0, data: { validate: 'v', challenge: 'c' } })
+    }
+  })
+  await assert.rejects(
+    () => client.solve({ gt: 'g', challenge: 'c', mode: 'refresh' }),
+    error => error instanceof MAVerifyError && error.code === 'CONFIG'
+  )
+  assert.equal(called, false)
+})
+
 test('并发超过上限时排队而不是同时发出', async () => {
   let active = 0
   let maxActive = 0

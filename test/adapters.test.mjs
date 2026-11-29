@@ -25,7 +25,7 @@ test('xiaoyao 登录验证码被替换为墨安结果，并可恢复', async () 
   const events = []
   const client = {
     async solve (input) {
-      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:login' })
+      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:login', mode: 'single' })
       return { validate: 'v1', challenge: 'ch1' }
     }
   }
@@ -80,7 +80,7 @@ test('xiaoyao 社区签到验证码走 bbsGetCaptcha → 墨安 → bbsCaptchaVe
   const events = []
   const client = {
     async solve (input) {
-      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:bbs' })
+      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:bbs', mode: 'single' })
       return { validate: 'v1', challenge: 'ch1' }
     }
   }
@@ -125,7 +125,7 @@ test('xiaoyao 游戏签到验证码走 geetest 并返回 validate', async () => 
   instance.e = { uid: '128814012' }
   const client = {
     async solve (input) {
-      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:sign' })
+      assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'xiaoyao:sign', mode: 'single' })
       return { validate: 'v1', challenge: 'ch1' }
     }
   }

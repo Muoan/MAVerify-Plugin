@@ -89,6 +89,7 @@ export default class MAVerifyAdmin extends plugin {
       `版本：${status.version}`,
       `插件：${status.enabled ? '已启用' : '已关闭'}`,
       `接口：${status.api}`,
+      `挑战模式：${status.challengeMode === 'refresh' ? (status.legacyEndpoint ? 'refresh（旧版接口，实际 single）' : 'refresh（自动重新挑战）') : 'single（单次挑战）'}`,
       `配置：${status.configFile}`,
       `Yunzai-genshin / miao 适配：${status.adapters.genshinMiao.enabled ? '开启' : '关闭'}（mys.req.err）`,
       `xiaoyao 适配：${status.adapters.xiaoyao.enabled ? '开启' : '关闭'}（${status.adapters.xiaoyao.last?.patched ? (status.adapters.xiaoyao.last.methods?.join('/') || '已接管') : adapterReason(status.adapters.xiaoyao.last?.reason)}）`,
@@ -128,6 +129,7 @@ export default class MAVerifyAdmin extends plugin {
         '【MA-MYS 健康检查】',
         `状态：${health?.status || '未知'}，版本：${health?.version || '未知'}`,
         `题型：${types}`,
+        `模式：${(health?.challengeModes || []).join('/') || '未知'}（默认 ${health?.defaultChallengeMode || '未知'}）`,
         `并发：${JSON.stringify(health?.concurrency || {})}`,
         `接口：${maskApi(runtime.config.api.url)}`
       ].join('\n')

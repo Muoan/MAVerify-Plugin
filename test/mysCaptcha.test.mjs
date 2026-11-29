@@ -94,7 +94,7 @@ test('handleMysCaptcha 完整链路：创建 → 过码 → 校验 → 重试', 
     const stats = { record: event => calls.push({ stats: event }) }
     const client = {
       async solve (input) {
-        assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'mys:character' })
+        assert.deepEqual(input, { gt: 'gt1', challenge: 'ch1', uid: '128814012', type: 'mys:character', mode: 'single', account: null })
         return { validate: 'v1', challenge: 'ch1' }
       }
     }
@@ -115,6 +115,52 @@ test('handleMysCaptcha 完整链路：创建 → 过码 → 校验 → 重试', 
     assert.equal(retried.data.headers['x-rpc-challenge_game'], '2')
     assert.equal(res._maVerifyRetried, true)
     assert.ok(calls.some(item => item.stats?.ok === true && item.stats?.type === 'mys:character'))
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test('handleMysCaptcha 的 refresh 模式携带账号上下文让 MA 重新挑战', async () => {
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async url => {
+    if (String(url).includes('createVerification')) {
+      return json({ retcode: 0, data: { gt: 'gt1', challenge: 'ch1' } })
+    }
+    return json({ retcode: 0, data: { challenge: 'verified-ch' } })
+  }
+  try {
+    let captured
+    const client = {
+      async solve (input) {
+        captured = input
+        return { validate: 'v1', challenge: 'new-ch', mode: 'refresh', attempts: 2, refreshed: true }
+      }
+    }
+    const runtime = {
+      config: { enabled: true, api: { challengeMode: 'refresh' }, adapters: { genshinMiao: { enabled: true } }, behavior: { isHigh: true } },
+      client,
+      stats: { record: () => {} }
+    }
+    const api = fakeApi({
+      cookie: `ltuid_v2=1; ltoken_v2=${'x'.repeat(40)}; account_id_v2=1`,
+      device: 'device-1'
+    })
+    const retried = await handleMysCaptcha({
+      e: { uid: '128814012' },
+      args: { mysApi: api, type: 'character', res: { retcode: 1034 }, data: {}, mysInfo: {} },
+      runtime
+    })
+    assert.equal(retried.retcode, 0)
+    assert.equal(captured.mode, 'refresh')
+    assert.equal(captured.account.uid, '128814012')
+    assert.equal(captured.account.game, 'gs')
+    assert.equal(captured.account.region, 'cn')
+    assert.equal(captured.account.kind, 'verification')
+    assert.match(captured.account.cookie, /^ltuid_v2=/)
+    assert.equal(captured.account.deviceId, 'device-1')
+    assert.equal(captured.account.deviceFp, 'fp-1')
+    assert.equal(captured.account.headers['x-rpc-challenge_game'], '2')
+    assert.equal(retried.data.headers['x-rpc-challenge'], 'verified-ch')
   } finally {
     globalThis.fetch = originalFetch
   }

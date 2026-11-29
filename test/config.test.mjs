@@ -15,7 +15,8 @@ test('loadConfig 首次运行会生成默认配置', () => {
   const { config, file, created } = loadConfig({ cwd, env: {} })
   assert.equal(created, true)
   assert.equal(fs.existsSync(file), true)
-  assert.equal(config.api.url, 'http://127.0.0.1:9645/pass_uni')
+  assert.equal(config.api.url, 'https://verify.yzai.top/')
+  assert.equal(config.api.challengeMode, 'refresh')
   assert.equal(config.adapters.genshinMiao.enabled, true)
   assert.equal(config.adapters.xiaoyao.login, true)
 })
@@ -47,6 +48,7 @@ test('旧版 adapters.mys 会迁移到 adapters.genshinMiao', () => {
 test('非法 URL / 超时 / 并发会被拒绝', () => {
   const base = loadConfig({ cwd: fs.mkdtempSync(path.join(os.tmpdir(), 'maverify-config-')), env: {} }).config
   assert.throws(() => validateConfig({ ...base, api: { ...base.api, url: 'ftp://x' } }), /http/)
+  assert.throws(() => validateConfig({ ...base, api: { ...base.api, challengeMode: 'bad' } }), /challengeMode/)
   assert.throws(() => validateConfig({ ...base, api: { ...base.api, timeoutMs: 100 } }), /timeoutMs/)
   assert.throws(() => validateConfig({ ...base, api: { ...base.api, maxConcurrent: 20 } }), /maxConcurrent/)
 })

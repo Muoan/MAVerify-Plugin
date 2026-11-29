@@ -1,8 +1,9 @@
 {
   "enabled": true,
   "api": {
-    "url": "http://127.0.0.1:9645/pass_uni",
+    "url": "https://verify.yzai.top/",
     "key": "",
+    "challengeMode": "refresh",
     "timeoutMs": 130000,
     "accountParam": true,
     "maxConcurrent": 2
