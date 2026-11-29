@@ -13,7 +13,7 @@ function config () {
   }
 }
 
-test('xiaoyao 登录验证码被替换为墨安结果，并可恢复', async () => {
+test('xiaoyao 登录验证码被替换为游戏验证结果，并可恢复', async () => {
   class FakeLogin {
     async crack_geetest () {
       return { data: { geetest_seccode: 'manual|jordan' } }
@@ -58,7 +58,7 @@ test('xiaoyao 失败时按配置回退人工流程', async () => {
   assert.deepEqual(await instance.crack_geetest(), { manual: true })
 })
 
-test('xiaoyao 社区签到验证码走 bbsGetCaptcha → 墨安 → bbsCaptchaVerify', async () => {
+test('xiaoyao 社区签到验证码走 bbsGetCaptcha → 游戏验证 → bbsCaptchaVerify', async () => {
   class FakeCommunity {
     async bbsGeetest () {
       return 'manual-challenge'

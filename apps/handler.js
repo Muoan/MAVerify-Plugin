@@ -10,7 +10,7 @@ export default class MAVerifyHandler extends plugin {
   constructor (e) {
     super({
       name: 'MAVerify-验证码接管',
-      dsc: '米游社查询遇到验证码时调用墨安过码',
+      dsc: '游戏查询遇到验证码时调用游戏验证程序',
       event: 'message',
       priority: 1,
       rule: [],

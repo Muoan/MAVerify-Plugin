@@ -80,7 +80,7 @@ test('verifyMysChallenge POST 极验三件套并返回新 challenge', async () =
   assert.equal(called.options.headers['x-rpc-challenge_game'], '2')
 })
 
-test('handleMysCaptcha 完整链路：创建 → 过码 → 校验 → 重试', async () => {
+test('handleMysCaptcha 完整链路：创建 → 游戏验证 → 校验 → 重试', async () => {
   const originalFetch = globalThis.fetch
   const calls = []
   globalThis.fetch = async (url, options) => {

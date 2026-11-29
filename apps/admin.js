@@ -3,13 +3,13 @@ import { getRuntime, reload } from '../lib/bootstrap.js'
 import { toUserMessage } from '../lib/errors.js'
 
 const HELP = [
-  '【MAVerify 墨安过码】',
-  '配置：data/MAVerify-Plugin/config.json（改完发 #过码重载）',
-  '#过码状态    查看接口、接管开关与今日统计',
-  '#过码统计    查看成功率和最近记录',
-  '#过码测试    检查 MA-MYS 服务是否在线',
-  '#过码重载    重新读取配置并重装适配器',
-  '#过码帮助    显示本帮助',
+  '【MAVerify 游戏验证】',
+  '配置：data/MAVerify-Plugin/config.json（改完发 #游戏验证重载）',
+  '#游戏验证状态    查看接口、接管开关与今日统计',
+  '#游戏验证统计    查看成功率和最近记录',
+  '#游戏验证测试    检查 MA-MYS 服务是否在线',
+  '#游戏验证重载    重新读取配置并重装适配器',
+  '#游戏验证帮助    显示本帮助',
   '',
   '说明：Yunzai-genshin / miao-plugin 通过 mys.req.err 自动接管；',
   'xiaoyao 登录 / 社区签到 / 游戏签到验证码为实验性接管。'
@@ -34,13 +34,13 @@ function adapterReason (reason) {
 export default class MAVerifyAdmin extends plugin {
   constructor (e) {
     super({
-      name: 'MAVerify-过码管理',
-      dsc: '查看墨安过码状态与统计',
+      name: 'MAVerify-游戏验证管理',
+      dsc: '查看游戏验证状态与统计',
       event: 'message',
       priority: 5000,
       rule: [
         {
-          reg: /^#?过码(状态|统计|测试|重载|帮助)$/,
+          reg: /^#?游戏验证(状态|统计|测试|重载|帮助)$/,
           fnc: 'handle'
         }
       ]
@@ -49,14 +49,14 @@ export default class MAVerifyAdmin extends plugin {
   }
 
   async handle () {
-    const action = /^#?过码(状态|统计|测试|重载|帮助)$/.exec(this.e.msg || '')?.[1]
+    const action = /^#?游戏验证(状态|统计|测试|重载|帮助)$/.exec(this.e.msg || '')?.[1]
     if (!action) return false
     if (action === '帮助') {
       await this.reply(HELP)
       return true
     }
     if (!this.e.isMaster) {
-      await this.reply('只有主人可以使用过码管理命令')
+      await this.reply('只有主人可以使用游戏验证管理命令')
       return true
     }
 
